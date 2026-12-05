@@ -1,8 +1,17 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5002'
-).replace(/\/+$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
 
 async function postJson(path, body = {}) {
+  if (!API_BASE_URL) {
+    const configError = new Error(
+      'Backend API URL is not configured. Set VITE_API_BASE_URL.'
+    );
+    configError.status = 0;
+    configError.isTransient = false;
+    throw configError;
+  }
+
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
